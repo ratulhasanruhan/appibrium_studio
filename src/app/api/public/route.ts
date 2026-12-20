@@ -2,7 +2,7 @@
  * Token-gated public document API.
  *
  * Client-facing pages (invoice, proposal, letter, team report) used to query
- * Appwrite straight from the browser, which forced the collections to allow
+ * the database straight from the browser, which forced the collections to allow
  * anonymous access — meaning anyone holding the public project ID could read
  * or destroy the whole database.
  *
@@ -12,8 +12,8 @@
  */
 
 import { NextResponse } from "next/server";
-import { createAdminClient, ID, Query } from "@/lib/appwrite/server";
-import { DB_ID, COLLECTIONS } from "@/lib/appwrite/client";
+import { createAdminClient, ID, Query } from "@/lib/firebase/server";
+import { DB_ID, COLLECTIONS } from "@/lib/firebase/collections";
 import { acceptancePatch, openProjectForProposal, type AcceptableProposal } from "@/lib/proposal-accept";
 
 type DocType = "invoice" | "proposal" | "letter" | "team";

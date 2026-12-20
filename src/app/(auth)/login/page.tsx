@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { Eye, EyeOff, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import Link from "next/link";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 
 export default function LoginPage() {
   const [loginMethod, setLoginMethod] = useState<"password" | "magic-link">("password");
@@ -36,7 +36,7 @@ export default function LoginPage() {
         await account.deleteSession("current");
       } catch (_) {}
       
-      // Create session in Appwrite
+      // Sign in
       await account.createEmailPasswordSession(email, password);
       window.location.href = "/dashboard";
     } catch (err: any) {

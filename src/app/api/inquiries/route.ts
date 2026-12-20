@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { createAdminClient, Query } from "@/lib/appwrite/server";
-import { DB_ID, COLLECTIONS, ID } from "@/lib/appwrite/client";
+import { createAdminClient, ID, Query } from "@/lib/firebase/server";
+import { DB_ID, COLLECTIONS } from "@/lib/firebase/collections";
+import { sendEmail } from "@/services/email";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -75,29 +76,23 @@ export async function POST(request: Request) {
       }
     }
 
-    // 4. Create Client if not found (in DB and Appwrite Auth)
+    // 4. Create Client if not found (in DB and Auth)
     if (!isExistingClient) {
       const cleanEmail = email.trim().toLowerCase();
       const parts = name.trim().split(/\s+/);
       const firstName = parts[0] || "";
       const lastName = parts.slice(1).join(" ") || "";
 
-      // A. Create Appwrite Auth user FIRST
+      // A. Create the sign-in account FIRST
       try {
-        await users.create(
-          ID.unique(),
-          cleanEmail,
-          undefined, // phone
-          undefined, // password (blank for magic links)
-          name.trim()
-        );
-        console.log(`[Inquiries API] Created Appwrite Auth account for: ${cleanEmail}`);
+        await users.create(cleanEmail, name.trim());
+        console.log(`[Inquiries API] Created auth account for: ${cleanEmail}`);
       } catch (authErr: any) {
-        // Appwrite code 409 means user already exists in Auth, which is fine
-        if (authErr.code !== 409) {
+        // An existing account is fine
+        if (authErr.code !== "auth/email-already-exists") {
           console.error("[Inquiries API] Auth account creation failed:", authErr);
           return NextResponse.json(
-            { success: false, error: `Auth Error: ${authErr.message || "Failed to create Auth account"}. Check API key scopes.` },
+            { success: false, error: `Auth Error: ${authErr.message || "Failed to create Auth account"}. Check the Firebase service account.` },
             { status: 500, headers: CORS_HEADERS }
           );
         }
@@ -131,30 +126,17 @@ export async function POST(request: Request) {
         }
       );
 
-      // D. Trigger Magic URL token send via REST API POST request on the server side
+      // D. Email a sign-in link
       try {
-        const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || "https://cloud.appwrite.io/v1";
-        const projectId = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || "";
         const redirectUrl = `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/verify-magic-link`;
-
-        const magicRes = await fetch(`${endpoint}/account/tokens/magic-url`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "X-Appwrite-Project": projectId,
-          },
-          body: JSON.stringify({
-            userId: "unique()",
-            email: cleanEmail,
-            url: redirectUrl,
-          }),
+        const link = await users.signInLink(cleanEmail, redirectUrl);
+        const sent = await sendEmail({
+          to: cleanEmail,
+          subject: "Your Appibrium Studio sign-in link",
+          html: `<p>Hi ${firstName || "there"},</p><p>Thanks for your request. Use the link below to sign in to your client portal:</p><p><a href="${link}">Sign in to Appibrium Studio</a></p>`,
         });
-
-        if (!magicRes.ok) {
-          const magicData = await magicRes.json();
-          throw new Error(magicData.message || "Appwrite Magic Link REST call failed");
-        }
-        console.log(`[Inquiries API] Sent Magic Link via Appwrite REST for email ${cleanEmail}`);
+        if (!sent.success) throw new Error(sent.error || "Sign-in link email failed");
+        console.log(`[Inquiries API] Sent sign-in link to ${cleanEmail}`);
       } catch (magicErr: any) {
         console.error("[Inquiries API] Magic Link dispatch warning:", magicErr.message);
       }

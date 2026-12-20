@@ -29,7 +29,7 @@ import { getPortalData } from "@/services/portal";
 import { getTransactions } from "@/services/transactions";
 import { getEngagements } from "@/services/engagements";
 import { calcCompanyFinancials, amountCollected, balanceDue } from "@/lib/finance";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 import { hasAdminRole } from "@/utils";
 import type { Invoice, Proposal, Client, Project, Transaction, Engagement } from "@/types";
 import Link from "next/link";

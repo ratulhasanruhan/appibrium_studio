@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 import { getPortalData } from "@/services/portal";
 import { Sidebar } from "@/components/sidebar";
 import { ProfileCompleteModal } from "@/components/profile-complete-modal";
@@ -17,7 +17,7 @@ export default function DashboardLayout({
   const [showProfileModal, setShowProfileModal] = useState(false);
 
   useEffect(() => {
-    // Check if Appwrite is initialized and user has an active session
+    // Check that the user has an active session
     account
       .get()
       .then(async (user) => {

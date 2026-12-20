@@ -10,7 +10,7 @@ import { createProposal } from "@/services/proposals";
 import { getClients } from "@/services/crm";
 import { createNotification } from "@/services/notifications";
 import { getPortalData } from "@/services/portal";
-import { account, databases, DB_ID, COLLECTIONS, Query } from "@/lib/appwrite/client";
+import { account, databases, DB_ID, COLLECTIONS, Query } from "@/lib/firebase/client";
 import { sendProposalNotification } from "@/services/email";
 
 type InquiryWithClient = Inquiry & { client_name: string; client_email: string };

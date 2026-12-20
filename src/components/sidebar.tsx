@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { client, account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 import { cn, hasAdminRole } from "@/utils";
 import {
   LayoutDashboard,
@@ -77,13 +77,6 @@ export function Sidebar() {
   const isAdmin = hasAdminRole([userLabel]);
 
   useEffect(() => {
-    // Ping Appwrite server on mount
-    if (typeof (client as any).ping === "function") {
-      (client as any).ping().then((ok: boolean) => {
-        console.log(`[Appwrite Connection]: ${ok ? "Connected successfully! ✓" : "Failed to ping server. ✗"}`);
-      });
-    }
-
     // Load active profile details
     account
       .get()

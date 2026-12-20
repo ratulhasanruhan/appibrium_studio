@@ -231,7 +231,7 @@ export interface AppUser {
   $createdAt: string;
 }
 
-// ─── Workspace Settings (stored in Appwrite DB) ───────────────────────── //
+// ─── Workspace Settings (stored in Firestore) ───────────────────────── //
 
 export interface WorkspaceSettings {
   $id: string;

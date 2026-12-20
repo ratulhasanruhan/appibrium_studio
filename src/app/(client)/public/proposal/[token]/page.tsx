@@ -5,7 +5,7 @@ import { Download, Check, X, ShieldAlert, Loader2, Printer, Lock, Mail, AlertCir
 import type { Proposal, Client } from "@/types";
 import { formatDate, documentRef } from "@/utils";
 import { useParams, useSearchParams } from "next/navigation";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 
 function PublicProposalPortalContent() {
   const params = useParams();
@@ -26,19 +26,16 @@ function PublicProposalPortalContent() {
   const [verifyingSession, setVerifyingSession] = useState(false);
 
   useEffect(() => {
-    const userId = searchParams?.get("userId");
-    const secret = searchParams?.get("secret");
-
     async function checkAuth() {
       setCheckingAuth(true);
-      if (userId && secret) {
+      if (account.isMagicLink()) {
         setVerifyingSession(true);
         try {
           // Clear any conflicting active session
           try {
             await account.deleteSession("current");
           } catch (_) {}
-          await account.updateMagicURLSession(userId, secret);
+          await account.completeMagicLink();
           // Clean the query parameters from URL
           window.history.replaceState({}, document.title, window.location.pathname);
         } catch (err) {

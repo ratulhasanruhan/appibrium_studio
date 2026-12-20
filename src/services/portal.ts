@@ -2,7 +2,7 @@ import { authHeader } from "@/lib/auth-client";
 import type { Client, Project, Invoice, Proposal, FileMetadata, Notification } from "@/types";
 
 export interface PortalData {
-  /** True when the caller is staff — they read Appwrite directly instead. */
+  /** True when the caller is staff — they read Firestore directly instead. */
   staff?: boolean;
   client: Client | null;
   projects: Project[];

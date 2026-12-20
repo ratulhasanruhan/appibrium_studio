@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getCaller } from "@/lib/appwrite/server";
+import { getCaller } from "@/lib/firebase/server";
 import { ADMIN_ROLES } from "@/utils";
 
 export async function POST(request: Request) {

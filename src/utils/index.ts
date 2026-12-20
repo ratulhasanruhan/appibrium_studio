@@ -42,7 +42,7 @@ export const fmt = (amount: number) => formatCurrency(amount, "BDT");
 
 // ─── Roles ────────────────────────────────────────────────────────────── //
 
-/** Appwrite labels that grant back-office access. */
+/** Role labels (auth custom claims) that grant back-office access. */
 export const ADMIN_ROLES = ["owner", "admin", "administrator", "manager", "finance"];
 
 /**

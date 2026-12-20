@@ -11,7 +11,7 @@ import type { Invoice, Client, InvoiceItem, Project, Transaction } from "@/types
 import { formatDate, formatCurrency, documentRef, hasAdminRole } from "@/utils";
 import { amountCollected, balanceDue, refundableAmount } from "@/lib/finance";
 import { INVOICE_STATUS_BADGE, invoiceStatusLabel } from "@/lib/status";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 import { useParams } from "next/navigation";
 import { sendInvoiceSMS, sendPaymentReceivedSMS } from "@/services/sms";
 import { sendPaymentReceiptNotification } from "@/services/email";

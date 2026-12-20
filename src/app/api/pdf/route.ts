@@ -7,14 +7,14 @@
  * duplicated into — or missing from — each page route whose Server Actions
  * happen to need a PDF.
  *
- * Two callers are allowed in: staff from the browser (short-lived Appwrite
- * JWT), and our own server code (a digest of the Appwrite API key, so no raw
+ * Two callers are allowed in: staff from the browser (short-lived Firebase
+ * ID token), and our own server code (a digest of the service account key, so no raw
  * credential travels and no extra environment variable is required).
  */
 
 import { NextResponse } from "next/server";
 import { generatePDF, generatePDFFromURL } from "@/services/pdf";
-import { getCaller } from "@/lib/appwrite/server";
+import { getCaller } from "@/lib/firebase/server";
 import { ADMIN_ROLES } from "@/utils";
 import { isInternalPdfCall } from "@/lib/pdf-auth";
 

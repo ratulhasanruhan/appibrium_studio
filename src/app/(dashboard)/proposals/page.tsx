@@ -5,7 +5,7 @@ import { Topbar } from "@/components/topbar";
 import { ProposalsList } from "@/modules/proposals/proposals-list";
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 import { hasAdminRole } from "@/utils";
 
 export default function ProposalsPage() {

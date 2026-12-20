@@ -1,4 +1,4 @@
-import { databases, DB_ID, COLLECTIONS, Query } from "@/lib/appwrite/client";
+import { databases, DB_ID, COLLECTIONS, Query } from "@/lib/firebase/client";
 import type { SmsLog } from "@/types";
 
 /**

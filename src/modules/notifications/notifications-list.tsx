@@ -9,7 +9,7 @@ import { getPortalData } from "@/services/portal";
 import { getClients } from "@/services/crm";
 import { sendCustomNotificationEmail } from "@/services/email";
 import { sendCustomSMS } from "@/services/sms";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 import Link from "next/link";
 
 export function NotificationsList() {
@@ -103,7 +103,7 @@ export function NotificationsList() {
 
     try {
       if (targetUser === "all") {
-        // 1. Create a single broadcast notification in Appwrite
+        // 1. Create a single broadcast notification in Firestore
         await createNotification({
           user_id: "all",
           title: newTitle,

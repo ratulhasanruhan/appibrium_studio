@@ -8,8 +8,8 @@
  */
 
 import { normalizeBDPhone } from "@/utils";
-import { createAdminClient, ID } from "@/lib/appwrite/server";
-import { DB_ID, COLLECTIONS } from "@/lib/appwrite/client";
+import { createAdminClient, ID } from "@/lib/firebase/server";
+import { DB_ID, COLLECTIONS } from "@/lib/firebase/collections";
 
 export interface SMSPayload {
   to: string;         // Recipient phone (will be normalized to BD format)
