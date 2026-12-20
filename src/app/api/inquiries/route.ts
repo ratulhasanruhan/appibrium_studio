@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient, ID, Query } from "@/lib/firebase/server";
 import { DB_ID, COLLECTIONS } from "@/lib/firebase/collections";
 import { sendEmail } from "@/services/email";
+import { escapeHtml } from "@/utils";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -133,7 +134,7 @@ export async function POST(request: Request) {
         const sent = await sendEmail({
           to: cleanEmail,
           subject: "Your Appibrium Studio sign-in link",
-          html: `<p>Hi ${firstName || "there"},</p><p>Thanks for your request. Use the link below to sign in to your client portal:</p><p><a href="${link}">Sign in to Appibrium Studio</a></p>`,
+          html: `<p>Hi ${escapeHtml(firstName) || "there"},</p><p>Thanks for your request. Use the link below to sign in to your client portal:</p><p><a href="${link}">Sign in to Appibrium Studio</a></p>`,
         });
         if (!sent.success) throw new Error(sent.error || "Sign-in link email failed");
         console.log(`[Inquiries API] Sent sign-in link to ${cleanEmail}`);
