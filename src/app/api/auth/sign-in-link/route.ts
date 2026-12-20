@@ -36,9 +36,8 @@ export async function POST(request: Request) {
       const clients = await databases.listDocuments(DB_ID, COLLECTIONS.CLIENTS, [Query.equal("email", email), Query.limit(1)]);
       known = clients.documents.length > 0;
     }
-    if (!known) {
-      return NextResponse.json({ success: false, error: "No account found with this email." }, { status: 404 });
-    }
+    // Same answer either way, so the response does not reveal who has an account.
+    if (!known) return NextResponse.json({ success: true });
 
     const link = await users.signInLink(email, url);
     const sent = await sendEmail({
