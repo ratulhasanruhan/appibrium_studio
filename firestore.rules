@@ -13,8 +13,9 @@ service cloud.firestore {
         && request.auth.token.labels.hasAny(['owner', 'admin', 'administrator', 'manager', 'finance']);
     }
 
-    match /{document=**} {
-      allow read, write: if isStaff();
+    // sign_in_link_requests holds the server's email cooldowns; no browser access.
+    match /{collection}/{document=**} {
+      allow read, write: if isStaff() && collection != 'sign_in_link_requests';
     }
   }
 }
