@@ -37,7 +37,7 @@ export async function getCaller(request: Request): Promise<CallerIdentity | null
   if (!token) return null;
 
   try {
-    const decoded = await getAuth(adminApp()).verifyIdToken(token);
+    const decoded = await getAuth(adminApp()).verifyIdToken(token, true);
     return {
       userId: decoded.uid,
       email: (decoded.email || "").trim().toLowerCase(),
