@@ -2,7 +2,7 @@ import { getApp, getApps, initializeApp } from "firebase/app";
 import {
   getAuth,
   isSignInWithEmailLink,
-  sendSignInLinkToEmail,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithEmailLink,
   signOut,
@@ -96,10 +96,21 @@ export const account = {
     await fbUpdatePassword(user, newPassword);
   },
 
+  /** Emails a link for choosing a new password. */
+  async sendPasswordReset(email: string) {
+    await sendPasswordResetEmail(getAuthInstance(), email.trim().toLowerCase());
+  },
+
   /** Emails a sign-in link that lands on `url`. */
   async createMagicURLToken(_userId: string, email: string, url: string) {
     const clean = email.trim().toLowerCase();
-    await sendSignInLinkToEmail(getAuthInstance(), clean, { url, handleCodeInApp: true });
+    const res = await fetch("/api/auth/sign-in-link", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: clean, url }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.success) throw new Error(data?.error || "Could not send the sign-in link.");
     window.localStorage.setItem(MAGIC_EMAIL_KEY, clean);
   },
 

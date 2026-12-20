@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState("");
+  const [notice, setNotice]           = useState("");
   const [magicLinkSent, setMagicLinkSent] = useState(false);
 
   useEffect(() => {
@@ -44,6 +45,21 @@ export default function LoginPage() {
       setError(err.message || "Failed to sign in. Please verify your credentials.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleForgotPassword() {
+    if (!email) {
+      setError("Enter your email address first.");
+      return;
+    }
+    setError("");
+    setNotice("");
+    try {
+      await account.sendPasswordReset(email);
+      setNotice("If that address has an account, a password reset email is on its way.");
+    } catch (err: any) {
+      setError(err.message || "Could not send the reset email.");
     }
   }
 
@@ -146,6 +162,9 @@ export default function LoginPage() {
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                     <label htmlFor="login-password" style={labelStyle}>Password</label>
+                    <button type="button" onClick={handleForgotPassword} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontSize: 11, fontWeight: 600, color: "var(--accent)" }}>
+                      Forgot password?
+                    </button>
                   </div>
                   <div style={{ position: "relative" }}>
                     <input id="login-password" type={showPassword ? "text" : "password"} className="input-base" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" style={{ paddingRight: 40 }} />
@@ -154,6 +173,7 @@ export default function LoginPage() {
                     </button>
                   </div>
                 </div>
+                {notice && <div style={{ padding: "10px 12px", borderRadius: "var(--radius-md)", background: "#F0FAF5", border: "1px solid #B5E3CC", fontSize: 12, color: "#00965C" }}>{notice}</div>}
                 {error && <div style={{ padding: "10px 12px", borderRadius: "var(--radius-md)", background: "#FEF2F2", border: "1px solid #FAC5C5", fontSize: 12, color: "#D14F4F" }}>{error}</div>}
                 <button id="login-submit" type="submit" className="btn btn-primary" disabled={loading} style={{ width: "100%", justifyContent: "center", padding: "10px", fontSize: 13, marginTop: 4 }}>
                   {loading ? <><Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} /> Signing in...</> : <>Sign in <ArrowRight size={14} /></>}
