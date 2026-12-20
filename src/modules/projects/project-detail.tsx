@@ -20,7 +20,7 @@ import { buildLetterBody } from "@/modules/letters/letter-templates";
 import { SIGNATORIES } from "@/lib/company-profile";
 import type { Project, Client, Invoice, Transaction, Person, Engagement } from "@/types";
 import { formatDate, formatCurrency, documentRef, randomToken, hasAdminRole } from "@/utils";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 import { calcProjectFinancials, isOutflow, effectiveInvoiceStatus } from "@/lib/finance";
 import { INVOICE_STATUS, PROJECT_STATUS_BADGE, TRANSACTION_TYPE_COLOR, ENGAGEMENT_STATUS, statusStyle, invoiceStatusLabel } from "@/lib/status";
 

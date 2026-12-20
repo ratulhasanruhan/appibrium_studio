@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Staff only. Two other audiences reach data without touching Firestore
+// directly: anonymous recipients via the token-gated /api/public routes, and
+// signed-in clients via /api/portal, which scopes every query to the caller's
+// own client record. Both run server-side with the service account, which
+// bypasses these rules.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.labels is list
+        && request.auth.token.labels.hasAny(['owner', 'admin', 'administrator', 'manager', 'finance']);
+    }
+
+    // sign_in_link_requests holds the server's email cooldowns; no browser access.
+    match /{collection}/{document=**} {
+      allow read, write: if isStaff() && collection != 'sign_in_link_requests';
+    }
+  }
+}

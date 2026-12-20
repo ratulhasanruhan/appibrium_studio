@@ -8,7 +8,7 @@ import Link from "next/link";
 import { getProposals, deleteProposal, acceptProposalInternally } from "@/services/proposals";
 import { getClients } from "@/services/crm";
 import { getPortalData } from "@/services/portal";
-import { account, databases, DB_ID, COLLECTIONS, Query } from "@/lib/appwrite/client";
+import { account, databases, DB_ID, COLLECTIONS, Query } from "@/lib/firebase/client";
 
 type ProposalWithClient = Proposal & { client_name: string };
 

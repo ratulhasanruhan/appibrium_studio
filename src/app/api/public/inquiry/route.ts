@@ -7,8 +7,8 @@
  */
 
 import { NextResponse } from "next/server";
-import { createAdminClient, ID } from "@/lib/appwrite/server";
-import { DB_ID, COLLECTIONS } from "@/lib/appwrite/client";
+import { createAdminClient, ID } from "@/lib/firebase/server";
+import { DB_ID, COLLECTIONS } from "@/lib/firebase/collections";
 
 export async function POST(request: Request) {
   try {

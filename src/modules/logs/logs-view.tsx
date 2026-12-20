@@ -6,7 +6,7 @@ import {
   Search, RefreshCw,
 } from "lucide-react";
 import Link from "next/link";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 import { authHeader } from "@/lib/auth-client";
 import { hasAdminRole, formatRelativeTime, formatDate } from "@/utils";
 import { getSmsLogs } from "@/services/sms-logs";

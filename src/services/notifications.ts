@@ -1,4 +1,4 @@
-import { databases, DB_ID, COLLECTIONS, Query, ID } from "@/lib/appwrite/client";
+import { databases, DB_ID, COLLECTIONS, Query, ID } from "@/lib/firebase/client";
 import type { Notification, ActionResult } from "@/types";
 
 export async function getNotifications(): Promise<Notification[]> {

@@ -2,7 +2,7 @@
  * Client portal API.
  *
  * Collections are readable only by staff, so a client signing in with their
- * magic link cannot query Appwrite directly. Their portal data comes from here
+ * magic link cannot query Firestore directly. Their portal data comes from here
  * instead: the JWT proves who they are, and the server returns records scoped
  * to their own client record and nothing else.
  *
@@ -11,8 +11,8 @@
  */
 
 import { NextResponse } from "next/server";
-import { createAdminClient, getCaller, Query } from "@/lib/appwrite/server";
-import { DB_ID, COLLECTIONS } from "@/lib/appwrite/client";
+import { createAdminClient, getCaller, Query } from "@/lib/firebase/server";
+import { DB_ID, COLLECTIONS } from "@/lib/firebase/collections";
 import { ADMIN_ROLES } from "@/utils";
 
 const LIMIT = 100;
@@ -37,7 +37,7 @@ export async function GET(request: Request) {
 
   const isStaff = caller.labels.some((l) => ADMIN_ROLES.includes(l.toLowerCase()));
   if (isStaff) {
-    // Staff read Appwrite directly; this route exists for scoped access only.
+    // Staff read Firestore directly; this route exists for scoped access only.
     return NextResponse.json({ staff: true });
   }
 

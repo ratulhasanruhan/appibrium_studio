@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Sparkles, ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
-import { databases, DB_ID, COLLECTIONS, ID, account, Query } from "@/lib/appwrite/client";
+import { databases, DB_ID, COLLECTIONS, ID, account, Query } from "@/lib/firebase/client";
 
 export default function InquiryRequestPage() {
   // Form fields

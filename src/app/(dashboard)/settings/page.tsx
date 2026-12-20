@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Topbar } from "@/components/topbar";
 import { Save, Building2, CreditCard, Globe, User, Loader2, Check, AlertCircle, Plus, Trash2 } from "lucide-react";
 import { CURRENCIES } from "@/types";
-import { account, databases, DB_ID, COLLECTIONS, ID, Query } from "@/lib/appwrite/client";
+import { account, databases, DB_ID, COLLECTIONS, ID, Query } from "@/lib/firebase/client";
 
 const TABS = [
   { id: "profile",  label: "Profile",       icon: User },

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { createAdminClient, ID, Query } from "@/lib/appwrite/server";
-import { DB_ID, COLLECTIONS } from "@/lib/appwrite/client";
+import { createAdminClient, ID, Query } from "@/lib/firebase/server";
+import { DB_ID, COLLECTIONS } from "@/lib/firebase/collections";
 
 export async function POST(request: Request) {
   try {
@@ -16,31 +16,20 @@ export async function POST(request: Request) {
 
     let isNewUserCreated = false;
 
-    // 1. Ensure Appwrite Auth user exists (or create it) FIRST
+    // 1. Ensure the sign-in account exists (or create it) FIRST
     try {
-      const userList = await users.list([
-        Query.equal("email", cleanEmail)
-      ]);
-
-      if (userList.users.length === 0) {
-        // Create user account in Appwrite Auth system
-        await users.create(
-          ID.unique(),
-          cleanEmail,
-          undefined, // phone
-          undefined, // password
-          `${firstName.trim()} ${lastName.trim()}`.trim()
-        );
+      if (!(await users.findByEmail(cleanEmail))) {
+        await users.create(cleanEmail, `${firstName.trim()} ${lastName.trim()}`.trim());
         isNewUserCreated = true;
-        console.log("[Register API] Successfully created Appwrite Auth user for:", cleanEmail);
+        console.log("[Register API] Created auth user for:", cleanEmail);
       } else {
-        console.log("[Register API] Appwrite Auth user already exists for:", cleanEmail);
+        console.log("[Register API] Auth user already exists for:", cleanEmail);
       }
     } catch (authErr: any) {
-      console.error("[Register API] Appwrite Auth creation failed:", authErr);
+      console.error("[Register API] Auth creation failed:", authErr);
       return NextResponse.json({
         success: false,
-        error: `Appwrite Auth Error: ${authErr.message || "Access Denied"}. Please check that APPWRITE_API_KEY is correctly set in your live environment variables with 'users.write' and 'users.read' scopes.`
+        error: `Auth Error: ${authErr.message || "Access Denied"}. Check the Firebase service account environment variables.`
       }, { status: 500 });
     }
 

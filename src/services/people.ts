@@ -1,4 +1,4 @@
-import { databases, DB_ID, COLLECTIONS, ID, Query } from "@/lib/appwrite/client";
+import { databases, DB_ID, COLLECTIONS, ID, Query } from "@/lib/firebase/client";
 import type { Person, ActionResult } from "@/types";
 
 export async function getPeople(status?: Person["status"]): Promise<Person[]> {

@@ -11,7 +11,7 @@ import { getInvoices, deleteInvoice } from "@/services/invoices";
 import { getClients } from "@/services/crm";
 import { getPortalData } from "@/services/portal";
 import { sendInvoiceSMS } from "@/services/sms";
-import { account, databases, DB_ID, COLLECTIONS, Query } from "@/lib/appwrite/client";
+import { account, databases, DB_ID, COLLECTIONS, Query } from "@/lib/firebase/client";
 
 type InvoiceWithClient = Invoice & { client_name: string; client_phone?: string };
 

@@ -7,17 +7,21 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "setup-db": "node scripts/setup-appwrite.js"
+    "deploy-rules": "node scripts/deploy-rules.mjs",
+    "set-role": "node scripts/set-role.mjs",
+    "migrate-from-appwrite": "node scripts/migrate-appwrite-to-firebase.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
     "@sparticuz/chromium": "^149.0.0",
     "@tanstack/react-table": "^8.21.3",
-    "appwrite": "^26.2.0",
+    "@vercel/blob": "^3.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "date-fns": "^4.4.0",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
     "framer-motion": "^12.42.2",
     "lucide-react": "^1.24.0",
     "next": "16.2.10",
@@ -37,7 +41,6 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
-    "node-appwrite": "^27.0.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

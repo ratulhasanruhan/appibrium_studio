@@ -2,7 +2,7 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 import { Loader2, CheckCircle2, XCircle } from "lucide-react";
 
 function VerifyMagicLinkContent() {
@@ -12,10 +12,7 @@ function VerifyMagicLinkContent() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const userId = searchParams?.get("userId");
-    const secret = searchParams?.get("secret");
-
-    if (!userId || !secret) {
+    if (!account.isMagicLink()) {
       setStatus("error");
       setError("Invalid magic link URL. Missing parameters.");
       return;
@@ -29,7 +26,7 @@ function VerifyMagicLinkContent() {
         } catch (_) {}
 
         // Complete the magic URL session creation
-        await account.updateMagicURLSession(userId!, secret!);
+        await account.completeMagicLink();
         setStatus("success");
         setTimeout(() => {
           router.push("/dashboard");

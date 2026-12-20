@@ -1,4 +1,4 @@
-import { databases, DB_ID, COLLECTIONS, ID, Query } from "@/lib/appwrite/client";
+import { databases, DB_ID, COLLECTIONS, ID, Query } from "@/lib/firebase/client";
 import type { Transaction, ActionResult } from "@/types";
 
 export interface TransactionFilter {

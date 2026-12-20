@@ -1,75 +1,66 @@
 # Appibrium Studio · Configuration & API Integration Guide
 
-This guide explains how to connect your Appwrite database, Resend email service, and SMS API gateway to your local deployment.
+This guide explains how to connect your Firebase project, Resend email service, and SMS API gateway to your local deployment.
 
 ---
 
 ## 1. Setup Your Local Environment File
 
-Copy the template file to create your active local environment configuration:
-
-```bash
-cp .env.local.example .env.local
-```
-
-Now open `.env.local` in your editor and fill in the values described below.
+Create a file named `.env.local` in the project root and fill in the values described below.
 
 ---
 
-## 2. Appwrite Cloud Configuration (Database & Auth)
+## 2. Firebase Configuration (Database & Auth)
 
-We use Appwrite Cloud (free tier) for databases, session authentication, and file storage.
+We use Firebase (free Spark plan) for the Firestore database and authentication.
 
 ### Step 1: Create a Project
-1. Go to [Appwrite Console](https://cloud.appwrite.io/) and create a free account.
-2. Click **Create Project**, name it `Appibrium Studio`, and copy the **Project ID**.
-3. In `.env.local`, set:
-   ```env
-   NEXT_PUBLIC_APPWRITE_PROJECT_ID=your_project_id_here
-   ```
+1. Go to the [Firebase Console](https://console.firebase.google.com/) and create a project.
+2. **Build → Firestore Database → Create database** (production mode).
+3. **Build → Authentication → Sign-in method**: enable **Email/Password** and turn on **Email link (passwordless sign-in)**.
+4. **Authentication → Settings → Authorized domains**: add your production domain (`localhost` is allowed by default).
 
-### Step 2: Register Hostname
-To authorize client-side queries:
-1. In Appwrite Console under **Settings** → **Platforms** → **Add Platform**.
-2. Select **Web App**, set the hostname to `localhost` (and later your production domain like `studio.appibrium.com`), and save.
+### Step 2: Web App Keys
+**Project settings → General → Your apps → Add app → Web**, then copy the config into `.env.local`:
+```env
+NEXT_PUBLIC_FIREBASE_API_KEY=
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+NEXT_PUBLIC_FIREBASE_PROJECT_ID=your-project
+NEXT_PUBLIC_FIREBASE_APP_ID=
+```
 
-### Step 3: Database & Collections
-1. Go to **Databases** → **Create Database** and name it `appibrium_studio`. Set:
-   ```env
-   NEXT_PUBLIC_APPWRITE_DATABASE_ID=appibrium_studio
-   ```
-2. Create the following collections with their corresponding IDs:
-   - `clients`
-   - `contacts`
-   - `projects`
-   - `proposals`
-   - `invoices`
-   - `invoice_items`
-   - `transactions`
-   - `files_metadata`
-   - `notes`
-   - `notifications`
-   - `audit_logs`
-   - `sms_logs`
-   - `workspace_settings`
+### Step 3: Service Account (server only)
+**Project settings → Service accounts → Generate new private key**, then copy three fields from the downloaded JSON:
+```env
+FIREBASE_PROJECT_ID=your-project
+FIREBASE_CLIENT_EMAIL=firebase-adminsdk-xxxxx@your-project.iam.gserviceaccount.com
+FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+```
 
-### Step 3: Automatic Database Provisioning
-Instead of manually creating database, collections, schemas, and buckets, we created an automated provisioning script.
+### Step 4: Security Rules & Staff Roles
+Firestore needs no schema setup; collections are created on first write.
 
-1. Set the `APPWRITE_API_KEY` (obtained from Appwrite Console -> API Keys under Settings) in your `.env.local` file. Make sure it has database, collection, attribute, and bucket scopes.
-2. Run the following command in your terminal:
-   ```bash
-   npm run setup-db
-   ```
-This script will automatically check, create, and build:
-*   The database `appibrium_studio`
-*   All 12 dynamic collections with their correctly typed attributes (strings, numbers, booleans, floats)
-*   The storage bucket `studio_files` for documents
+```bash
+npm run deploy-rules                          # publishes firestore.rules
+npm run set-role -- you@example.com owner     # owner | admin | administrator | manager | finance
+```
+Only users holding one of those roles can read or write Firestore from the browser. A user must sign out and back in after a role change.
 
-It is safe to re-run at any time: existing collections, attributes, and indexes are
-left alone and only missing ones are added. Run it again after pulling changes that
-introduce a new field — for example `invoices.amount_paid`, which records how much of
-an invoice has been collected when clients pay in instalments.
+### Step 5: File Storage (Vercel Blob)
+In Vercel open your project → **Storage → Create → Blob** (private access) and connect it. Vercel adds `BLOB_READ_WRITE_TOKEN` automatically; copy it into `.env.local` for local use.
+
+### Migrating From Appwrite
+The script only reads from Appwrite. It copies every collection, user and file with the same IDs, keeps a local copy in `migration-backup/`, and then compares both sides.
+
+```env
+APPWRITE_ENDPOINT=https://cloud.appwrite.io/v1
+APPWRITE_PROJECT_ID=
+APPWRITE_API_KEY=          # read scopes: users, databases, collections, documents, buckets, files
+```
+```bash
+npm run migrate-from-appwrite
+```
+It is safe to re-run. Check `migration-backup/report.json` for any mismatch before switching over.
 
 ---
 
@@ -105,6 +96,5 @@ SMS_SENDER_ID=APPIBRIUM
 
 ## 5. Hosting & GitHub Deployment
 
-- **Do I need to connect GitHub to Appwrite directly?**
-  No, you do not need to link GitHub to Appwrite unless you plan to write custom backend Appwrite Functions deployed through Git. Since all of our business logic resides inside Next.js Server Actions and route handlers (like the PDF Puppeteer generator), you can deploy Next.js directly to **Vercel** or **Netlify** by connecting Vercel to your GitHub repo.
+- All business logic lives in Next.js route handlers, so deploy directly to **Vercel** by connecting it to your GitHub repo.
 - Vercel will auto-build your Next.js application whenever you push to main. Just add your `.env.local` keys inside Vercel's **Environment Variables** panel.

@@ -408,7 +408,7 @@ export function ProposalEditor({ id }: ProposalEditorProps) {
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
                 <div>
                   <label style={labelStyle}>Technologies</label>
-                  <input className="input-base" style={{ fontSize: 12 }} placeholder="Next.js, Appwrite" value={input.tech} onChange={(e) => patch({ tech: e.target.value })} />
+                  <input className="input-base" style={{ fontSize: 12 }} placeholder="Next.js, Firebase" value={input.tech} onChange={(e) => patch({ tech: e.target.value })} />
                 </div>
                 <div>
                   <label style={labelStyle}>Duration</label>

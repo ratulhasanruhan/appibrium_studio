@@ -10,7 +10,7 @@ import { getClients } from "@/services/crm";
 import { getPortalData } from "@/services/portal";
 import { sendProjectNotification } from "@/services/email";
 import Link from "next/link";
-import { account, databases, DB_ID, COLLECTIONS, Query } from "@/lib/appwrite/client";
+import { account, databases, DB_ID, COLLECTIONS, Query } from "@/lib/firebase/client";
 
 type ProjectWithClient = Project & {
   client_name: string;
@@ -73,7 +73,7 @@ export function ProjectsList() {
 
       // Query database for items
       if (!admin) {
-        // Clients cannot query Appwrite directly; the portal API returns only
+        // Clients cannot query Firestore directly; the portal API returns only
         // the records belonging to them.
         const portal = await getPortalData();
         if (portal.client) {

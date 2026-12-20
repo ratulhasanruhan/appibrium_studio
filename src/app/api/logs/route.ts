@@ -11,7 +11,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { getCaller } from "@/lib/appwrite/server";
+import { getCaller } from "@/lib/firebase/server";
 import { ADMIN_ROLES } from "@/utils";
 import type { EmailLog } from "@/types";
 

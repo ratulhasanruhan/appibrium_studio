@@ -4,10 +4,10 @@ import { useState, useEffect } from "react";
 import { Search, HardDrive, Download, Trash2, Plus, Loader2, FileText, Check, AlertCircle } from "lucide-react";
 import type { FileMetadata, Client } from "@/types";
 import { formatDate, formatFileSize, hasAdminRole } from "@/utils";
-import { getFilesMetadata, uploadFile, deleteFile, getFileDownloadUrl } from "@/services/files";
+import { getFilesMetadata, uploadFile, deleteFile, downloadFile } from "@/services/files";
 import { getClients } from "@/services/crm";
 import { getPortalData } from "@/services/portal";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 
 export function FilesList() {
   const [files, setFiles]         = useState<FileMetadata[]>([]);
@@ -27,7 +27,7 @@ export function FilesList() {
   async function loadData() {
     setLoading(true);
     try {
-      // Resolve the role first — clients may not query Appwrite directly.
+      // Resolve the role first — clients may not query Firestore directly.
       const user = await account.get();
       setCurrentUser(user);
       const admin = hasAdminRole(user.labels || []);
@@ -90,6 +90,11 @@ export function FilesList() {
       setUploadError(result.error || "Failed to upload file.");
       setTimeout(() => setUploadStatus("idle"), 3000);
     }
+  }
+
+  async function handleDownload(id: string, name: string) {
+    const result = await downloadFile(id, name);
+    if (!result.success) alert("Error: " + result.error);
   }
 
   async function handleDelete(id: string) {
@@ -174,9 +179,9 @@ export function FilesList() {
                       </td>
                       <td>
                         <div style={{ display: "flex", gap: 4 }}>
-                          <a href={getFileDownloadUrl(f.$id)} download className="btn btn-ghost" style={{ padding: 4 }} title="Download">
+                          <button onClick={() => handleDownload(f.$id, f.name)} className="btn btn-ghost" style={{ padding: 4 }} title="Download">
                             <Download size={13} />
-                          </a>
+                          </button>
                           <button onClick={() => handleDelete(f.$id)} className="btn btn-ghost" style={{ padding: 4, color: "#D14F4F" }} title="Delete">
                             <Trash2 size={13} />
                           </button>

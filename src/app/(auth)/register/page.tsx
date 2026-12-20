@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import Link from "next/link";
-import { account, ID } from "@/lib/appwrite/client";
+import { account, ID } from "@/lib/firebase/client";
 
 export default function RegisterPage() {
   // Form fields
@@ -37,7 +37,7 @@ export default function RegisterPage() {
         throw new Error(data.error || "Failed to register.");
       }
 
-      // 2. Trigger Appwrite Magic URL token send client-side
+      // 2. Email the sign-in link
       const redirectUrl = window.location.origin + "/verify-magic-link";
       await account.createMagicURLToken(ID.unique(), email, redirectUrl);
 

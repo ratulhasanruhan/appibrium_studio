@@ -7,7 +7,7 @@ import { formatDate } from "@/utils";
 import { COMPANY } from "@/lib/company-profile";
 type CompanyDetails = { name: string; address: string; email: string; phone: string; website: string; logo_url: string };
 import { useParams, useSearchParams } from "next/navigation";
-import { account } from "@/lib/appwrite/client";
+import { account } from "@/lib/firebase/client";
 
 function PublicLetterContent() {
   const params = useParams();
@@ -27,15 +27,12 @@ function PublicLetterContent() {
   const [verifyingSession, setVerifyingSession] = useState(false);
 
   useEffect(() => {
-    const userId = searchParams?.get("userId");
-    const secret = searchParams?.get("secret");
-
     async function checkAuth() {
-      if (userId && secret) {
+      if (account.isMagicLink()) {
         setVerifyingSession(true);
         try {
           try { await account.deleteSession("current"); } catch { /* no active session */ }
-          await account.updateMagicURLSession(userId, secret);
+          await account.completeMagicLink();
           window.history.replaceState({}, document.title, window.location.pathname);
         } catch (err) {
           console.error("Magic link verification failed:", err);
