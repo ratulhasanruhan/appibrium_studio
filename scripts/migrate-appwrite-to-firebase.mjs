@@ -79,8 +79,8 @@ function toStored(doc) {
 }
 
 function save(name, data) {
-  fs.mkdirSync(BACKUP_DIR, { recursive: true });
-  fs.writeFileSync(path.join(BACKUP_DIR, name), JSON.stringify(data, null, 2));
+  fs.mkdirSync(BACKUP_DIR, { recursive: true, mode: 0o700 });
+  fs.writeFileSync(path.join(BACKUP_DIR, name), JSON.stringify(data, null, 2), { mode: 0o600 });
 }
 
 // ─── Export ────────────────────────────────────────────────────────────── //
@@ -100,15 +100,16 @@ let files = [];
 try {
   files = await listAll(`/storage/buckets/${BUCKET}/files`, "files");
 } catch (err) {
-  console.warn(`  Could not list bucket "${BUCKET}": ${err.message}`);
+  // Only a bucket that does not exist counts as "no files".
+  if (!/→ 404:/.test(err.message)) throw err;
+  console.warn(`  Bucket "${BUCKET}" does not exist; no files to copy.`);
 }
 save("files.json", files);
 console.log(`  ${"(files)".padEnd(20)} ${files.length}`);
 for (const f of files) {
   const target = path.join(BACKUP_DIR, "files", f.$id);
-  if (fs.existsSync(target) && fs.statSync(target).size === f.sizeOriginal) continue;
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, await appwrite(`/storage/buckets/${BUCKET}/files/${f.$id}/download`, [], true));
+  fs.mkdirSync(path.dirname(target), { recursive: true, mode: 0o700 });
+  fs.writeFileSync(target, await appwrite(`/storage/buckets/${BUCKET}/files/${f.$id}/download`, [], true), { mode: 0o600 });
 }
 console.log(`Backup written to ${BACKUP_DIR}`);
 if (mode === "export") process.exit(0);
