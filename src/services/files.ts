@@ -14,12 +14,17 @@ export async function getFilesMetadata(): Promise<FileMetadata[]> {
   }
 }
 
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+
 export async function uploadFile(
   file: File,
   clientId?: string,
   projectId?: string
 ): Promise<ActionResult<FileMetadata>> {
   try {
+    // Vercel rejects request bodies above 4.5 MB before they reach the route.
+    if (file.size > MAX_UPLOAD_BYTES) throw new Error("Files must be 4 MB or smaller.");
+
     // 1. Upload to storage
     const fileId = ID.unique();
     const form = new FormData();
