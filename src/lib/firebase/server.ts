@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { cert, getApp, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore, type Query as FsQuery } from "firebase-admin/firestore";
@@ -116,6 +117,18 @@ function adminUsers() {
 
     async delete(userId: string) {
       await auth.deleteUser(userId);
+    },
+
+    /** True at most once a minute per address; guards emailed sign-in links. */
+    async claimSignInLinkSlot(email: string): Promise<boolean> {
+      const db = getFirestore(adminApp());
+      const ref = db.collection("sign_in_link_requests").doc(createHash("sha256").update(email.trim().toLowerCase()).digest("hex"));
+      return db.runTransaction(async (tx) => {
+        const last = (await tx.get(ref)).data()?.requestedAt as number | undefined;
+        if (last && Date.now() - last < 60_000) return false;
+        tx.set(ref, { requestedAt: Date.now() });
+        return true;
+      });
     },
 
     /** A sign-in link the server can email itself. */

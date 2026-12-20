@@ -37,7 +37,7 @@ export async function POST(request: Request) {
       known = clients.documents.length > 0;
     }
     // Same answer either way, so the response does not reveal who has an account.
-    if (!known) return NextResponse.json({ success: true });
+    if (!known || !(await users.claimSignInLinkSlot(email))) return NextResponse.json({ success: true });
 
     const link = await users.signInLink(email, url);
     const sent = await sendEmail({
